@@ -1,0 +1,56 @@
+
+    # pytorch-grad-cam 功能展示报告
+
+    ## 生成信息
+    - 生成时间: 2026-01-01 15:52:57
+    - 运行环境: PyCharm
+    - 项目版本: 1.5.5
+    - Python版本: 3.11.5 | packaged by Anaconda, Inc. | (main, Sep 11 2023, 13:26:23) [MSC v.1916 64 bit (AMD64)]
+
+    ## 测试配置
+    - 测试图片: test_image.jpg
+    - 主要模型: ResNet50
+    - 可用CAM方法: 13 种
+
+    ## 数据类型信息
+    - PyTorch版本: 2.9.1+cpu
+    - 模型数据类型: torch.float32
+    - 输入数据类型: float32
+    - 运行设备: cpu
+
+    ## 生成结果
+    - 交互式结果: 中文结果/
+    - 方法对比: 方法对比/
+    - 模拟输出: 模拟输出/
+
+    ## 功能验证
+    - ✅ 基础GradCAM
+    - ✅ GradCAM++
+    - ✅ XGradCAM
+    - ✅ ScoreCAM
+    - ✅ EigenCAM
+    - ✅ LayerCAM
+    - ✅ 多模型支持
+    - ✅ 交互式控制
+
+    ## 最佳实践建议
+    1. 推荐方法: GradCAM++ (平衡精度和速度)
+    2. 推荐层: 模型最后一层的卷积层
+    3. 数据类型: 确保使用float32
+    4. 设备: 确保模型和输入在同一设备
+
+    ## 项目状态
+    - ✅ 核心库导入成功
+    - ✅ 模型加载成功
+    - ✅ 图片处理成功
+    - ✅ 所有功能正常
+
+    ## 下一步建议
+    1. 查看原项目教程: tutorials/*.ipynb
+    2. 运行更多示例: examples/*.py
+    3. 在自己的项目中使用:
+       ```python
+       from pytorch_grad_cam import GradCAM
+       from pytorch_grad_cam.utils.image import show_cam_on_image
+       ```
+    
