@@ -22,3 +22,7 @@ __pycache__/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
+
+# 排除的测试图片（可选）
+# 如需上传，取消下方注释
+# xsjj/
