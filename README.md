@@ -1,376 +1,227 @@
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![Build Status](https://github.com/jacobgil/pytorch-grad-cam/workflows/Tests/badge.svg)
-[![Downloads](https://static.pepy.tech/personalized-badge/grad-cam?period=month&units=international_system&left_color=black&right_color=brightgreen&left_text=Monthly%20Downloads)](https://pepy.tech/project/grad-cam)
-[![Downloads](https://static.pepy.tech/personalized-badge/grad-cam?period=total&units=international_system&left_color=black&right_color=blue&left_text=Total%20Downloads)](https://pepy.tech/project/grad-cam)
+# 🐾 pytorch-grad-cam 可解释性AI工具箱
 
-# Advanced AI explainability for PyTorch
+[English](./README_en.md) | 简体中文
 
-`pip install grad-cam`
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.8+-blue.svg" alt="Python">
+  <img src="https://img.shields.io/badge/PyTorch-2.0+-red.svg" alt="PyTorch">
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License">
+</p>
 
-Documentation with advanced tutorials: [https://jacobgil.github.io/pytorch-gradcam-book](https://jacobgil.github.io/pytorch-gradcam-book)
+一个功能强大的 PyTorch 可解释性 AI (XAI) 工具箱，集成了多种 CAM (Class Activation Mapping) 方法，帮助你理解和可视化深度学习模型的决策过程。
 
+---
 
-This is a package with state of the art methods for Explainable AI for computer vision.
-This can be used for diagnosing model predictions, either in production or while
-developing models.
-The aim is also to serve as a benchmark of algorithms and metrics for research of new explainability methods.
+## ✨ 功能特点
 
-⭐ Comprehensive collection of Pixel Attribution methods for Computer Vision.
+- 🔬 **16种CAM方法** - 支持 GradCAM、GradCAM++、ScoreCAM、EigenCAM 等主流方法
+- 🖼️ **多场景支持** - 图像分类、目标检测、语义分割
+- 🤖 **多模型兼容** - ResNet、VGG、ViT、Swin Transformer、DenseNet 等
+- 📊 **交互式展示** - 提供友好的交互式演示界面
+- 🐾 **真实照片测试** - 内置 Tiny ImageNet 动物数据集测试
+- 📈 **平滑处理** - 支持数据增强平滑和特征平滑
 
-⭐ Tested on many Common CNN Networks and Vision Transformers.
+---
 
-⭐ Advanced use cases: Works with Classification, Object Detection, Semantic Segmentation, Embedding-similarity and more.
+## 📦 支持的CAM方法
 
-⭐ Includes smoothing methods to make the CAMs look nice.
+| 方法 | 描述 |
+|------|------|
+| **GradCAM** | 基于梯度加权的类激活映射 |
+| **GradCAM++** | 改进版GradCAM，使用二阶梯度 |
+| **HiResCAM** | 高分辨率CAM，保证模型忠实性 |
+| **ScoreCAM** | 无梯度方法，基于激活值评分 |
+| **AblationCAM** | 消融式CAM，逐通道分析 |
+| **XGradCAM** | 梯度归一化加权 |
+| **EigenCAM** | 基于主成分分析 |
+| **EigenGradCAM** | 梯度主成分分析 |
+| **LayerCAM** | 多层空间加权 |
+| **FullGrad** | 全梯度表示 |
+| **FEM** | 特征均值二值化 |
+| **ShapleyCAM** | 基于Shapley值 |
+| **KPCA-CAM** | 核主成分分析CAM |
 
-⭐ High performance: full support for batches of images in all methods.
+---
 
-⭐ Includes metrics for checking if you can trust the explanations, and tuning them for best performance.
+## 🚀 快速开始
 
+### 安装
 
-![visualization](https://github.com/jacobgil/jacobgil.github.io/blob/master/assets/cam_dog.gif?raw=true
-)
+```bash
+pip install grad-cam
+```
 
-| Method              | What it does                                                                                                                |
-|---------------------|-----------------------------------------------------------------------------------------------------------------------------|
-| GradCAM             | Weight the 2D activations by the average gradient                                                                           |
-| HiResCAM            | Like GradCAM but element-wise multiply the activations with the gradients; provably guaranteed faithfulness for certain models |
-| GradCAMElementWise  | Like GradCAM but element-wise multiply the activations with the gradients then apply a ReLU operation before summing        |
-| GradCAM++           | Like GradCAM but uses second order gradients                                                                                |
-| XGradCAM            | Like GradCAM but scale the gradients by the normalized activations                                                          |
-| AblationCAM         | Zero out activations and measure how the output drops (this repository includes a fast batched implementation)              |
-| ScoreCAM            | Perbutate the image by the scaled activations and measure how the output drops                                              |
-| EigenCAM            | Takes the first principle component of the 2D Activations (no class discrimination, but seems to give great results)        |
-| EigenGradCAM        | Like EigenCAM but with class discrimination: First principle component of Activations*Grad. Looks like GradCAM, but cleaner |
-| LayerCAM            | Spatially weight the activations by positive gradients. Works better especially in lower layers                             |
-| FullGrad            | Computes the gradients of the biases from all over the network, and then sums them                                          |
-| Deep Feature Factorizations           | Non Negative Matrix Factorization on the 2D activations                                                   |
-| KPCA-CAM            | Like EigenCAM but with Kernel PCA instead of PCA                                                                            |            
-| FEM                 | A gradient free method that binarizes activations by an activation > mean + k * std rule.                                   |
-| ShapleyCAM          | Weight the activations using the gradient and Hessian-vector product.|
-| FinerCAM                |  Improves fine-grained classification by comparing similar classes, suppressing shared features and highlighting discriminative details.    |
-## Visual Examples
+或从源码安装：
 
-| What makes the network think the image label is 'pug, pug-dog' | What makes the network think the image label is 'tabby, tabby cat' | Combining Grad-CAM with Guided Backpropagation for the 'pug, pug-dog' class |
-| ---------------------------------------------------------------|--------------------|-----------------------------------------------------------------------------|
- <img src="https://github.com/jacobgil/pytorch-grad-cam/blob/master/examples/dog.jpg?raw=true" width="256" height="256"> | <img src="https://github.com/jacobgil/pytorch-grad-cam/blob/master/examples/cat.jpg?raw=true" width="256" height="256"> | <img src="https://github.com/jacobgil/pytorch-grad-cam/blob/master/examples/cam_gb_dog.jpg?raw=true" width="256" height="256"> |
+```bash
+git clone https://github.com/kll237/pytorch-grad-cam.git
+cd pytorch-grad-cam
+pip install -e .
+```
 
-## Object Detection and Semantic Segmentation
-| Object Detection | Semantic Segmentation |
-| -----------------|-----------------------|
-| <img src="./examples/both_detection.png" width="256" height="256"> | <img src="./examples/cars_segmentation.png" width="256" height="200"> |
+### 依赖
 
-| 3D Medical Semantic Segmentation |
-| -------------------------- |
-| <img src="./examples/multiorgan_segmentation.gif" width="539">|
+```
+torch>=2.0
+torchvision>=0.15
+opencv-python
+numpy
+pillow
+matplotlib
+```
 
-## Explaining similarity to other images / embeddings
-<img src="./examples/embeddings.png">
-
-## Deep Feature Factorization
-<img src="./examples/dff1.png">
-<img src="./examples/dff2.png">
-
-## CLIP
-| Explaining the text prompt "a dog" | Explaining the text prompt "a cat" |
-| -----------------------------------|------------------------------------|
- <img src="https://github.com/jacobgil/pytorch-grad-cam/blob/master/examples/clip_dog.jpg?raw=true" width="256" height="256"> | <img src="https://github.com/jacobgil/pytorch-grad-cam/blob/master/examples/clip_cat.jpg?raw=true" width="256" height="256"> |
-
-## Classification
-
-#### Resnet50:
-| Category  | Image | GradCAM  |  AblationCAM |  ScoreCAM |
-| ---------|-------|----------|------------|------------|
-| Dog    | ![](./examples/dog_cat.jfif) | ![](./examples/resnet50_dog_gradcam_cam.jpg)     |  ![](./examples/resnet50_dog_ablationcam_cam.jpg)   |![](./examples/resnet50_dog_scorecam_cam.jpg)   |
-| Cat    | ![](./examples/dog_cat.jfif?raw=true) | ![](./examples/resnet50_cat_gradcam_cam.jpg?raw=true)     |  ![](./examples/resnet50_cat_ablationcam_cam.jpg?raw=true)   |![](./examples/resnet50_cat_scorecam_cam.jpg)   |
-
-#### Vision Transfomer (Deit Tiny):
-| Category  | Image | GradCAM  |  AblationCAM |  ScoreCAM |
-| ---------|-------|----------|------------|------------|
-| Dog    | ![](./examples/dog_cat.jfif) | ![](./examples/vit_dog_gradcam_cam.jpg)     |  ![](./examples/vit_dog_ablationcam_cam.jpg)   |![](./examples/vit_dog_scorecam_cam.jpg)   |
-| Cat    | ![](./examples/dog_cat.jfif) | ![](./examples/vit_cat_gradcam_cam.jpg)     |  ![](./examples/vit_cat_ablationcam_cam.jpg)   |![](./examples/vit_cat_scorecam_cam.jpg)   |
-
-#### Swin Transfomer (Tiny window:7 patch:4 input-size:224):
-| Category  | Image | GradCAM  |  AblationCAM |  ScoreCAM |
-| ---------|-------|----------|------------|------------|
-| Dog    | ![](./examples/dog_cat.jfif) | ![](./examples/swinT_dog_gradcam_cam.jpg)     |  ![](./examples/swinT_dog_ablationcam_cam.jpg)   |![](./examples/swinT_dog_scorecam_cam.jpg)   |
-| Cat    | ![](./examples/dog_cat.jfif) | ![](./examples/swinT_cat_gradcam_cam.jpg)     |  ![](./examples/swinT_cat_ablationcam_cam.jpg)   |![](./examples/swinT_cat_scorecam_cam.jpg)   |
-
-
-# Metrics and Evaluation for XAI
-
-<img src="./examples/metrics.png">
-<img src="./examples/road.png">
-
-----------
-
-# Usage examples
+### 基础使用
 
 ```python
-from pytorch_grad_cam import GradCAM, HiResCAM, ScoreCAM, GradCAMPlusPlus, AblationCAM, XGradCAM, EigenCAM, FullGrad
-from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
-from pytorch_grad_cam.utils.image import show_cam_on_image
+import torch
 from torchvision.models import resnet50
+from pytorch_grad_cam import GradCAM
+from pytorch_grad_cam.utils.image import show_cam_on_image
 
+# 加载模型
 model = resnet50(pretrained=True)
+model.eval()
+
+# 选择目标层
 target_layers = [model.layer4[-1]]
-input_tensor = # Create an input tensor image for your model..
-# Note: input_tensor can be a batch tensor with several images!
 
-# We have to specify the target we want to generate the CAM for.
-targets = [ClassifierOutputTarget(281)]
-
-# Construct the CAM object once, and then re-use it on many images.
+# 创建CAM
 with GradCAM(model=model, target_layers=target_layers) as cam:
-  # You can also pass aug_smooth=True and eigen_smooth=True, to apply smoothing.
-  grayscale_cam = cam(input_tensor=input_tensor, targets=targets)
-  # In this example grayscale_cam has only one image in the batch:
-  grayscale_cam = grayscale_cam[0, :]
-  visualization = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
-  # You can also get the model outputs without having to redo inference
-  model_outputs = cam.outputs
+    # 生成CAM
+    grayscale_cam = cam(input_tensor)[0, :]
+    visualization = show_cam_on_image(img, grayscale_cam)
 ```
 
-[cam.py](https://github.com/jacobgil/pytorch-grad-cam/blob/master/cam.py) has a more detailed usage example.
+### 命令行使用
 
-----------
-# Choosing the layer(s) to extract activations from
-You need to choose the target layer to compute the CAM for.
-Some common choices are:
-- FasterRCNN: model.backbone
-- Resnet18 and 50: model.layer4[-1]
-- VGG, densenet161 and mobilenet: model.features[-1]
-- mnasnet1_0: model.layers[-1]
-- ViT: model.blocks[-1].norm1
-- SwinT: model.layers[-1].blocks[-1].norm1
-
-
-If you pass a list with several layers, the CAM will be averaged accross them.
-This can be useful if you're not sure what layer will perform best.
-
-----------
-
-# Adapting for new architectures and tasks
-
-Methods like GradCAM were designed for and were originally mostly applied on classification models, 
-and specifically CNN classification models.
-However you can also use this package on new architectures like Vision Transformers, and on non classification tasks like Object Detection or Semantic Segmentation.
-
-The be able to adapt to non standard cases, we have two concepts.
-- The reshape transform - how do we convert activations to represent spatial images ?
-- The model targets - What exactly should the explainability method try to explain ?
-
-## The reshape_transform argument
-In a CNN the intermediate activations in the model are a mult-channel image that have the dimensions channel x rows x cols,
-and the various explainabiltiy methods work with these to produce a new image.
-
-In case of another architecture, like the Vision Transformer, the shape might be different, like (rows x cols + 1) x channels, or something else.
-The reshape transform converts the activations back into a multi-channel image, for example by removing the class token in a vision transformer. 
-For examples, check [here](https://github.com/jacobgil/pytorch-grad-cam/blob/master/pytorch_grad_cam/utils/reshape_transforms.py)
-
-## The model_target argument
-The model target is just a callable that is able to get the model output, and filter it out for the specific scalar output we want to explain.
-
-For classification tasks, the model target will typically be the output from a specific category.
-The `targets` parameter passed to the CAM method can then use `ClassifierOutputTarget`:
-```python
-targets = [ClassifierOutputTarget(281)]
+```bash
+python cam.py --image-path your_image.jpg --method gradcam --output-dir output/
 ```
 
-However for more advanced cases, you might want a different behaviour.
-Check [here](https://github.com/jacobgil/pytorch-grad-cam/blob/master/pytorch_grad_cam/utils/model_targets.py) for more examples.
+参数说明：
+- `--image-path`: 输入图片路径
+- `--method`: CAM方法 (gradcam, scorecam, eigencam 等)
+- `--output-dir`: 输出目录
+- `--aug-smooth`: 启用增强平滑
+- `--eigen-smooth`: 启用特征平滑
+- `--device`: 设备 (cpu/cuda/cuda:0/mps)
 
-----------
+---
 
-# Tutorials
-Here you can find detailed examples of how to use this for various custom use cases like object detection:
+## 📁 项目结构
 
-These point to the new documentation jupter-book for fast rendering.
-The jupyter notebooks themselves can be found under the tutorials folder in the git repository.
+```
+pytorch-grad-cam/
+├── cam.py                      # 命令行工具
+├── interactive_showcase.py     # 交互式展示界面
+├── interactive_showcase_fixed.py
+├── Showcase_All_Functions.ipynb # Jupyter notebook完整展示
+├── pytorch_grad_cam/           # 核心库
+│   ├── grad_cam.py            # GradCAM
+│   ├── grad_cam_plusplus.py    # GradCAM++
+│   ├── score_cam.py           # ScoreCAM
+│   ├── ablation_cam.py        # AblationCAM
+│   ├── xgrad_cam.py           # XGradCAM
+│   ├── eigen_cam.py           # EigenCAM
+│   ├── eigen_grad_cam.py      # EigenGradCAM
+│   ├── layer_cam.py           # LayerCAM
+│   ├── fullgrad_cam.py        # FullGrad
+│   ├── hirescam.py            # HiResCAM
+│   ├── fem.py                 # FEM
+│   ├── shapley_cam.py         # ShapleyCAM
+│   ├── finer_cam.py           # FinerCAM
+│   ├── kpca_cam.py            # KPCA-CAM
+│   └── utils/                 # 工具函数
+├── examples/                   # 示例图片
+├── real_test_data/            # 真实测试数据集
+├── tutorials/                  # 教程Notebook
+└── usage_examples/             # 使用示例
+```
 
-- [Notebook tutorial: XAI Recipes for the HuggingFace 🤗 Image Classification Models](<https://jacobgil.github.io/pytorch-gradcam-book/HuggingFace.html>)
+---
 
-- [Notebook tutorial: Deep Feature Factorizations for better model explainability](<https://jacobgil.github.io/pytorch-gradcam-book/Deep%20Feature%20Factorizations.html>)
+## 🐍 CAM方法选择指南
 
-- [Notebook tutorial: Class Activation Maps for Object Detection with Faster-RCNN](<https://jacobgil.github.io/pytorch-gradcam-book/Class%20Activation%20Maps%20for%20Object%20Detection%20With%20Faster%20RCNN.html>)
+| 场景 | 推荐方法 |
+|------|---------|
+| 通用场景 | `GradCAM` |
+| 细粒度分类 | `GradCAM++` / `FinerCAM` |
+| 无梯度需求 | `ScoreCAM` |
+| 边缘检测 | `HiResCAM` |
+| 特征可视化 | `EigenCAM` |
+| 层次分析 | `LayerCAM` |
+| 快速测试 | `EigenCAM` |
 
-- [Notebook tutorial: Class Activation Maps for YOLO5](<https://jacobgil.github.io/pytorch-gradcam-book/EigenCAM%20for%20YOLO5.html>)
+---
 
-- [Notebook tutorial: Class Activation Maps for Semantic Segmentation](<https://jacobgil.github.io/pytorch-gradcam-book/Class%20Activation%20Maps%20for%20Semantic%20Segmentation.html>)
+## 🖼️ 效果展示
 
-- [Notebook tutorial: Adapting pixel attribution methods for embedding outputs from models](<https://jacobgil.github.io/pytorch-gradcam-book/Pixel%20Attribution%20for%20embeddings.html>)
+### 动物分类可视化
+使用 GradCAM++ 对猫头鹰图片进行可视化分析：
 
-- [Notebook tutorial: May the best explanation win. CAM Metrics and Tuning](<https://jacobgil.github.io/pytorch-gradcam-book/CAM%20Metrics%20And%20Tuning%20Tutorial.html>)
+![GradCAM++示例](中文结果/GradCAM++_类别285_20260101_153758.jpg)
 
-- [How it works with Vision/SwinT transformers](tutorials/vision_transformers.md)
+### 多方法对比
+同一图片不同CAM方法的效果对比：
 
+![方法对比](方法对比/方法对比_20260101_154057.jpg)
 
-----------
+---
 
-# Guided backpropagation
+## 🛠️ 高级功能
+
+### 与Guided Backpropagation结合
 
 ```python
 from pytorch_grad_cam import GuidedBackpropReLUModel
-from pytorch_grad_cam.utils.image import (
-    show_cam_on_image, deprocess_image, preprocess_image
-)
-gb_model = GuidedBackpropReLUModel(model=model, device=model.device())
-gb = gb_model(input_tensor, target_category=None)
 
-cam_mask = cv2.merge([grayscale_cam, grayscale_cam, grayscale_cam])
+gb_model = GuidedBackpropReLUModel(model=model)
+gb = gb_model(input_tensor)
 cam_gb = deprocess_image(cam_mask * gb)
-result = deprocess_image(gb)
 ```
 
-----------
-
-# Metrics and evaluating the explanations
+### 平滑处理
 
 ```python
-from pytorch_grad_cam.utils.model_targets import ClassifierOutputSoftmaxTarget
-from pytorch_grad_cam.metrics.cam_mult_image import CamMultImageConfidenceChange
-# Create the metric target, often the confidence drop in a score of some category
-metric_target = ClassifierOutputSoftmaxTarget(281)
-scores, batch_visualizations = CamMultImageConfidenceChange()(input_tensor, 
-  inverse_cams, targets, model, return_visualization=True)
-visualization = deprocess_image(batch_visualizations[0, :])
-
-# State of the art metric: Remove and Debias
-from pytorch_grad_cam.metrics.road import ROADMostRelevantFirst, ROADLeastRelevantFirst
-cam_metric = ROADMostRelevantFirst(percentile=75)
-scores, perturbation_visualizations = cam_metric(input_tensor, 
-  grayscale_cams, targets, model, return_visualization=True)
-
-# You can also average across different percentiles, and combine
-# (LeastRelevantFirst - MostRelevantFirst) / 2
-from pytorch_grad_cam.metrics.road import ROADMostRelevantFirstAverage,
-                                          ROADLeastRelevantFirstAverage,
-                                          ROADCombined
-cam_metric = ROADCombined(percentiles=[20, 40, 60, 80])
-scores = cam_metric(input_tensor, grayscale_cams, targets, model)
+with GradCAM(model=model, target_layers=target_layers) as cam:
+    # 增强平滑
+    grayscale_cam = cam(input_tensor, aug_smooth=True)[0, :]
+    
+    # 特征平滑
+    grayscale_cam = cam(input_tensor, eigen_smooth=True)[0, :]
+    
+    # 两者结合
+    grayscale_cam = cam(input_tensor, aug_smooth=True, eigen_smooth=True)[0, :]
 ```
 
+### 多层融合
 
-# Smoothing to get nice looking CAMs
-
-To reduce noise in the CAMs, and make it fit better on the objects,
-two smoothing methods are supported:
-
-- `aug_smooth=True`
-
-  Test time augmentation: increases the run time by x6.
-
-  Applies a combination of horizontal flips, and mutiplying the image
-  by [1.0, 1.1, 0.9].
-
-  This has the effect of better centering the CAM around the objects.
-
-
-- `eigen_smooth=True`
-
-  First principle component of `activations*weights`
-
-  This has the effect of removing a lot of noise.
-
-
-|AblationCAM | aug smooth | eigen smooth | aug+eigen smooth|
-|------------|------------|--------------|--------------------|
-![](./examples/nosmooth.jpg) | ![](./examples/augsmooth.jpg) | ![](./examples/eigensmooth.jpg) | ![](./examples/eigenaug.jpg) | 
-
-----------
-
-# Running the example script:
-
-Usage: `python cam.py --image-path <path_to_image> --method <method> --output-dir <output_dir_path> `
-
-
-To use with a specific device, like cpu, cuda, cuda:0, mps or hpu:
-`python cam.py --image-path <path_to_image> --device cuda  --output-dir <output_dir_path> `
-
-----------
-
-You can choose between:
-
-`GradCAM` , `HiResCAM`, `ScoreCAM`, `GradCAMPlusPlus`, `AblationCAM`, `XGradCAM` , `LayerCAM`, `FullGrad`, `EigenCAM`, `ShapleyCAM`, and `FinerCAM`.
-
-Some methods like ScoreCAM and AblationCAM require a large number of forward passes,
-and have a batched implementation.
-
-You can control the batch size with
-`cam.batch_size = `
-
-----------
-
-## Citation
-If you use this for research, please cite. Here is an example BibTeX entry:
-
-```
-@misc{jacobgilpytorchcam,
-  title={PyTorch library for CAM methods},
-  author={Jacob Gildenblat and contributors},
-  year={2021},
-  publisher={GitHub},
-  howpublished={\url{https://github.com/jacobgil/pytorch-grad-cam}},
-}
+```python
+target_layers = [model.layer4[-1], model.layer3[-1]]
+with GradCAM(model=model, target_layers=target_layers) as cam:
+    # CAM会在多层上计算并自动融合
+    grayscale_cam = cam(input_tensor)[0, :]
 ```
 
-----------
+---
 
-# References
-https://arxiv.org/abs/1610.02391 <br>
-`Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization
-Ramprasaath R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam, Devi Parikh, Dhruv Batra`
+## 📚 教程资源
 
-https://arxiv.org/abs/2011.08891 <br>
-`Use HiResCAM instead of Grad-CAM for faithful explanations of convolutional neural networks
-Rachel L. Draelos, Lawrence Carin`
+- [完整功能展示](./Showcase_All_Functions.ipynb) - Jupyter Notebook交互式演示
+- [官方文档](https://jacobgil.github.io/pytorch-gradcam-book) - 更详细的教程
 
-https://arxiv.org/abs/1710.11063 <br>
-`Grad-CAM++: Improved Visual Explanations for Deep Convolutional Networks
-Aditya Chattopadhyay, Anirban Sarkar, Prantik Howlader, Vineeth N Balasubramanian`
+---
 
-https://arxiv.org/abs/1910.01279 <br>
-`Score-CAM: Score-Weighted Visual Explanations for Convolutional Neural Networks
-Haofan Wang, Zifan Wang, Mengnan Du, Fan Yang, Zijian Zhang, Sirui Ding, Piotr Mardziel, Xia Hu`
+## 📄 许可证
 
-https://ieeexplore.ieee.org/abstract/document/9093360/ <br>
-`Ablation-cam: Visual explanations for deep convolutional network via gradient-free localization.
-Saurabh Desai and Harish G Ramaswamy. In WACV, pages 972–980, 2020`
+本项目基于 MIT 许可证开源。
 
-https://arxiv.org/abs/2008.02312 <br>
-`Axiom-based Grad-CAM: Towards Accurate Visualization and Explanation of CNNs
-Ruigang Fu, Qingyong Hu, Xiaohu Dong, Yulan Guo, Yinghui Gao, Biao Li`
+---
 
-https://arxiv.org/abs/2008.00299 <br>
-`Eigen-CAM: Class Activation Map using Principal Components
-Mohammed Bany Muhammad, Mohammed Yeasin`
+## 🙏 致谢
 
-http://mftp.mmcheng.net/Papers/21TIP_LayerCAM.pdf <br>
-`LayerCAM: Exploring Hierarchical Class Activation Maps for Localization
-Peng-Tao Jiang; Chang-Bin Zhang; Qibin Hou; Ming-Ming Cheng; Yunchao Wei`
+基于 [jacobgil/pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam) 开发。
 
-https://arxiv.org/abs/1905.00780 <br>
-`Full-Gradient Representation for Neural Network Visualization
-Suraj Srinivas, Francois Fleuret`
+---
 
-https://arxiv.org/abs/1806.10206 <br>
-`Deep Feature Factorization For Concept Discovery
-Edo Collins, Radhakrishna Achanta, Sabine Süsstrunk`
-
-https://arxiv.org/abs/2410.00267 <br>
-`KPCA-CAM: Visual Explainability of Deep Computer Vision Models using Kernel PCA
-Sachin Karmani, Thanushon Sivakaran, Gaurav Prasad, Mehmet Ali, Wenbo Yang, Sheyang Tang`
-
-https://hal.science/hal-02963298/document <br>
-`Features Understanding in 3D CNNs for Actions Recognition in Video
-Kazi Ahmed Asif Fuad, Pierre-Etienne Martin, Romain Giot, Romain
-Bourqui, Jenny Benois-Pineau, Akka Zemmar`
-
-https://arxiv.org/abs/2501.06261 <br>
-`CAMs as Shapley Value-based Explainers
-Huaiguang Cai`
-
-
-https://arxiv.org/pdf/2501.11309 <br>
-`Finer-CAM : Spotting the Difference Reveals Finer Details for Visual Explanation`    
-`Ziheng Zhang*, Jianyang Gu*, Arpita Chowdhury, Zheda Mai, David Carlyn,Tanya Berger-Wolf, Yu Su, Wei-Lun Chao`
+**如果对你有帮助，请给个 ⭐ Star！**
