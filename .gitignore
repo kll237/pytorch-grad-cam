@@ -30,3 +30,6 @@ __pycache__/
 # 构建产物（不应纳入版本控制）
 build/
 *.egg-info/
+
+# 下载的公开数据集原始数据（体积大，不应纳入版本控制）
+real_test_data/raw/
