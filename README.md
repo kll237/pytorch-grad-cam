@@ -1,3 +1,7 @@
+> ⚠️ **学习 / 复刻声明**：本仓库是 [jacobgil/pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam) 的**学习性复刻 / 镜像**，用于个人学习与实验，**并非本人原创**。原项目的全部著作权与许可证归原作者所有，请以上游仓库为准。本仓库中的 `build/`、`*.egg-info/` 等构建产物已通过 `.gitignore` 排除版本追踪。
+
+---
+
 # 🐾 pytorch-grad-cam 可解释性AI工具箱
 
 [English](./README_en.md) | 简体中文
