@@ -1,4 +1,12 @@
-> ⚠️ **学习 / 复刻声明**：本仓库是 [jacobgil/pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam) 的**学习性复刻 / 镜像**，用于个人学习与实验，**并非本人原创**。原项目的全部著作权与许可证归原作者所有，请以上游仓库为准。本仓库中的 `build/`、`*.egg-info/` 等构建产物已通过 `.gitignore` 排除版本追踪。
+> **项目来源与个人贡献说明**
+>
+> 本仓库基于开源项目 [jacobgil/pytorch-grad-cam](https://github.com/jacobgil/pytorch-grad-cam)（MIT 许可证）进行**二次开发**。上游 `pytorch_grad_cam/` 核心算法包保持其原有实现（本仓库对应上游某一较早版本的快照，**未对 CAM 算法本身做改写**），其著作权归原作者所有。
+>
+> 本仓库中由本人完成的部分：
+> - **自建动物测试数据集**：从 ImageNet / Tiny-ImageNet 中按动物类别筛选，构建 4 类 × 20 张的测试子集（`goldfish` / `European fire salamander` / `bullfrog` / `tailed frog`），并编写 `class_mapping.json`、`labels.json` 标注文件；
+> - **中文交互式展示系统**：`interactive_showcase.py`（1600+ 行）、`interactive_showcase_fixed.py`、`Showcase_All_Functions.ipynb`，实现多种 CAM 方法的批量对比、中文字体渲染与结果自动归档；
+> - **数据集工具链**：`download_real_dataset.py`、`simple_real_dataset.py`、`fix_dataset.py`、`create_missing_files.py`、`test_real_dataset.py` 等数据采集、修复与验证脚本；
+> - **全中文文档**：本 README（510 行中文版，与上游英文 README 无任何相同内容）及 `功能展示报告_完整版.txt`。
 
 ---
 
